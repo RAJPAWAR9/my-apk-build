@@ -1,4 +1,4 @@
-(function(){var B=window.AndroidMedia;if(!B||window.__nm)return;var ms=navigator.mediaSession;if(!ms)return;window.__nm=1;
+(function(){var B=window.AndroidMedia;if(!B||window.__nm)return;if(!navigator.mediaSession){try{window.MediaMetadata=window.MediaMetadata||function(i){i=i||{};this.title=i.title||"";this.artist=i.artist||"";this.album=i.album||"";this.artwork=i.artwork||[]};Object.defineProperty(navigator,"mediaSession",{value:{metadata:null,playbackState:"none",setActionHandler:function(){},setPositionState:function(){}},configurable:true})}catch(e){}}var ms=navigator.mediaSession;if(!ms)return;window.__nm=1;
 var H={},M=null,PS="none",PP={},LA=null,T=0,P=Object.getPrototypeOf(ms);
 function D(n){return Object.getOwnPropertyDescriptor(P,n)||{}}
 function art(){var a=M&&M.artwork;if(!a||!a.length)return"";var b=a[0];for(var i=0;i<a.length;i++){if((parseInt(a[i].sizes)||0)>(parseInt(b.sizes)||0))b=a[i]}return b.src||""}
