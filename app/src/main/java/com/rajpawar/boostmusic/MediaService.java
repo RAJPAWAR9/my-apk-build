@@ -7,7 +7,7 @@ public class MediaService extends Service{
   t=t_;a=a_;b=b_;p=p_;pos=pos_;dur=dur_;
   if(!i_.equals(i)){i=i_;art=null;load(i_);}
   Intent n=new Intent(c,MediaService.class);
-  try{if(Build.VERSION.SDK_INT>=26)c.startForegroundService(n);else c.startService(n);}catch(Exception e){}
+  try{if(Build.VERSION.SDK_INT>=26)c.startForegroundService(n);else c.startService(n);}catch(Exception e){MainActivity.toast("Service start failed: "+e);}
  }
  static void load(final String u){new Thread(new Runnable(){public void run(){Bitmap x=null;
   try{if(u.startsWith("data:")){byte[] d=Base64.decode(u.substring(u.indexOf(',')+1),Base64.DEFAULT);x=BitmapFactory.decodeByteArray(d,0,d.length);}
@@ -38,7 +38,9 @@ public class MediaService extends Service{
  }
  PendingIntent pi(String ac,int rc){return PendingIntent.getService(this,rc,new Intent(this,MediaService.class).setAction(ac),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);}
  Notification.Action ac(int ic,String n,String k,int rc){return new Notification.Action.Builder(Icon.createWithResource(this,ic),n,pi(k,rc)).build();}
- void refresh(){
+ static boolean okT;
+ void refresh(){try{refresh0();if(!okT){okT=true;MainActivity.toast("Notification posted");}}catch(Throwable e){MainActivity.toast("Notification error: "+e);try{stopSelf();}catch(Exception x){}}}
+ void refresh0(){
   MediaMetadata.Builder mb=new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE,t).putString(MediaMetadata.METADATA_KEY_ARTIST,a).putString(MediaMetadata.METADATA_KEY_ALBUM,b).putLong(MediaMetadata.METADATA_KEY_DURATION,dur>0?dur:-1);
   if(art!=null)mb.putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART,art);
   ms.setMetadata(mb.build());
