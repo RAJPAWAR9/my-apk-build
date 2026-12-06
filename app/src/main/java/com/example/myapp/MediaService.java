@@ -57,6 +57,6 @@ public class MediaService extends Service{
   if(Build.VERSION.SDK_INT>=29)startForeground(7,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);else startForeground(7,n);
   if(p&&!wl.isHeld())wl.acquire(6*60*60*1000L);else if(!p&&wl.isHeld())wl.release();
  }
- @Override public void onTaskRemoved(Intent r){stopForeground(true);stopSelf();}
+ @Override public void onTaskRemoved(Intent r){try{stopForeground(true);}catch(Exception e){}stopSelf();android.os.Process.killProcess(android.os.Process.myPid());}
  @Override public void onDestroy(){S=null;try{ms.setActive(false);ms.release();}catch(Exception e){}if(wl!=null&&wl.isHeld())wl.release();super.onDestroy();}
 }
