@@ -1,17 +1,24 @@
 package com.rajpawar.boostmusic;
-import android.app.Activity;import android.os.*;import android.view.*;import android.webkit.*;import android.graphics.Color;
+import android.app.Activity;import android.content.pm.PackageManager;import android.os.*;import android.view.*;import android.webkit.*;import android.graphics.Color;import org.json.JSONObject;
 public class MainActivity extends Activity{
- WebView w;
- @Override protected void onCreate(Bundle s){super.onCreate(s);
+ WebView w;static MainActivity I;
+ class Br{@JavascriptInterface public void update(String j){try{JSONObject o=new JSONObject(j);MediaService.update(getApplicationContext(),o.optString("t"),o.optString("a"),o.optString("b"),o.optString("i"),o.optBoolean("p"),o.optLong("pos"),o.optLong("dur"));}catch(Exception e){}}}
+ static void act(final String a,final double v){final MainActivity m=I;if(m==null||m.w==null)return;m.runOnUiThread(new Runnable(){public void run(){m.w.evaluateJavascript("window.__nmAct&&__nmAct('"+a+"',"+v+")",null);}});}
+ @Override protected void onCreate(Bundle s){super.onCreate(s);I=this;
   
   if(Build.VERSION.SDK_INT>=28){WindowManager.LayoutParams a=getWindow().getAttributes();a.layoutInDisplayCutoutMode=WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;getWindow().setAttributes(a);}
+  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED)requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},1);
   w=new WebView(this);w.setBackgroundColor(Color.parseColor("#000000"));setContentView(w);
-  WebSettings t=w.getSettings();t.setJavaScriptEnabled(true);t.setDomStorageEnabled(true);t.setAllowFileAccess(true);
-  t.setMediaPlaybackRequiresUserGesture(false);t.setSupportZoom(false);t.setBuiltInZoomControls(false);t.setDisplayZoomControls(false);
-  w.setWebViewClient(new WebViewClient());w.setWebChromeClient(new WebChromeClient());
+  WebSettings t=w.getSettings();t.setJavaScriptEnabled(true);t.setDomStorageEnabled(true);t.setAllowFileAccess(true);t.setMediaPlaybackRequiresUserGesture(false);t.setSupportZoom(false);t.setBuiltInZoomControls(false);t.setDisplayZoomControls(false);
+  w.addJavascriptInterface(new Br(),"AndroidMedia");
+  w.setWebViewClient(new WebViewClient(){String nm=null;
+   void inj(WebView v){try{if(nm==null){java.io.InputStream in=getAssets().open("www/nm.js");java.io.ByteArrayOutputStream o=new java.io.ByteArrayOutputStream();byte[] bf=new byte[4096];int n;while((n=in.read(bf))>0)o.write(bf,0,n);in.close();nm=o.toString("UTF-8");}v.evaluateJavascript(nm,null);}catch(Exception e){}}
+   @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap f){super.onPageStarted(v,u,f);inj(v);}
+   @Override public void onPageFinished(WebView v,String u){super.onPageFinished(v,u);inj(v);}});w.setWebChromeClient(new WebChromeClient());
   w.loadUrl("https://raj.raj-pawar091206.workers.dev/");
  }
- @Override public void onBackPressed(){if(w.canGoBack())w.goBack();else super.onBackPressed();}
+ @Override public void onBackPressed(){if(w.canGoBack())w.goBack();else moveTaskToBack(true);}
+ @Override protected void onDestroy(){I=null;try{stopService(new android.content.Intent(this,MediaService.class));}catch(Exception e){}super.onDestroy();}
  @Override public void onWindowFocusChanged(boolean f){super.onWindowFocusChanged(f);
   if(f)getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
  }
