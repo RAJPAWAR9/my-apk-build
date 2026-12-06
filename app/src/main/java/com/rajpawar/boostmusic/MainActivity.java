@@ -1,8 +1,9 @@
 package com.rajpawar.boostmusic;
 import android.app.Activity;import android.content.pm.PackageManager;import android.os.*;import android.view.*;import android.webkit.*;import android.graphics.Color;import org.json.JSONObject;
 public class MainActivity extends Activity{
- WebView w;static MainActivity I;
- class Br{@JavascriptInterface public void update(String j){try{JSONObject o=new JSONObject(j);MediaService.update(getApplicationContext(),o.optString("t"),o.optString("a"),o.optString("b"),o.optString("i"),o.optBoolean("p"),o.optLong("pos"),o.optLong("dur"));}catch(Exception e){}}}
+ WebView w;static MainActivity I;static boolean seen;static final boolean DBG=true;
+ static void toast(final String s){final MainActivity m=I;if(!DBG||m==null)return;m.runOnUiThread(new Runnable(){public void run(){android.widget.Toast.makeText(m,s,android.widget.Toast.LENGTH_LONG).show();}});}
+ class Br{@JavascriptInterface public void update(String j){try{JSONObject o=new JSONObject(j);if(!seen){seen=true;toast("Media bridge OK: "+o.optString("t"));}MediaService.update(getApplicationContext(),o.optString("t"),o.optString("a"),o.optString("b"),o.optString("i"),o.optBoolean("p"),o.optLong("pos"),o.optLong("dur"));}catch(Exception e){toast("Bridge error: "+e);}}}
  static void act(final String a,final double v){final MainActivity m=I;if(m==null||m.w==null)return;m.runOnUiThread(new Runnable(){public void run(){m.w.evaluateJavascript("window.__nmAct&&__nmAct('"+a+"',"+v+")",null);}});}
  @Override protected void onCreate(Bundle s){super.onCreate(s);I=this;
   
@@ -14,7 +15,7 @@ public class MainActivity extends Activity{
   w.setWebViewClient(new WebViewClient(){String nm=null;
    void inj(WebView v){try{if(nm==null){java.io.InputStream in=getAssets().open("www/nm.js");java.io.ByteArrayOutputStream o=new java.io.ByteArrayOutputStream();byte[] bf=new byte[4096];int n;while((n=in.read(bf))>0)o.write(bf,0,n);in.close();nm=o.toString("UTF-8");}v.evaluateJavascript(nm,null);}catch(Exception e){}}
    @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap f){super.onPageStarted(v,u,f);inj(v);}
-   @Override public void onPageFinished(WebView v,String u){super.onPageFinished(v,u);inj(v);}});w.setWebChromeClient(new WebChromeClient());
+   @Override public void onPageFinished(WebView v,String u){super.onPageFinished(v,u);inj(v);if(DBG)v.evaluateJavascript("(function(){try{return 'bridge='+!!window.AndroidMedia+' mediaSession='+!!navigator.mediaSession+' hook='+!!window.__nm}catch(e){return 'err '+e}})()",new ValueCallback<String>(){public void onReceiveValue(String r){toast("Page check: "+r);}});}});w.setWebChromeClient(new WebChromeClient());
   w.loadUrl("https://raj.raj-pawar091206.workers.dev/");
  }
  @Override public void onBackPressed(){if(w.canGoBack())w.goBack();else moveTaskToBack(true);}
