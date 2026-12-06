@@ -26,7 +26,7 @@ public class MainActivity extends Activity{
    }
    @Override public void onPageStarted(WebView v,String u,android.graphics.Bitmap f){super.onPageStarted(v,u,f);inj(v);}
    @Override public void onPageFinished(WebView v,String u){super.onPageFinished(v,u);inj(v);if(DBG)v.evaluateJavascript("(function(){try{return 'bridge='+!!window.AndroidMedia+' mediaSession='+!!navigator.mediaSession+' hook='+!!window.__nm+' secure='+window.isSecureContext}catch(e){return 'err '+e}})()",new ValueCallback<String>(){public void onReceiveValue(String r){toast("Page check: "+r);}});}});w.setWebChromeClient(new WebChromeClient());
-  w.loadUrl("https://raj.raj-pawar091206.workers.dev/");
+  w.loadUrl("https://appassets.androidplatform.net/index.html");
  }
  @Override public void onBackPressed(){if(w.canGoBack())w.goBack();else moveTaskToBack(true);}
  @Override protected void onDestroy(){I=null;try{stopService(new android.content.Intent(this,MediaService.class));}catch(Exception e){}super.onDestroy();}
